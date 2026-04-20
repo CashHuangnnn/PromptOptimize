@@ -1,0 +1,102 @@
+{
+  "seed": 42,
+  "results_dir": "results/main",
+  "embedding_dim": 1024,
+  "model": {
+    "model_name": "Qwen/Qwen3.5-9B",
+    "dtype": "bfloat16",
+    "device": "cuda"
+  },
+  "benchmark": {
+    "name": "mind2web",
+    "train_path": "/kpfs-llm-text/xining.huang/xining.huang/workspace/papers/MistakeNotebookLearning-main/resources/agents/mind2web_topk20_100_train.jsonl",
+    "eval_path": "/kpfs-llm-text/xining.huang/xining.huang/workspace/papers/MistakeNotebookLearning-main/resources/agents/mind2web_topk20_100_eval.jsonl",
+    "max_train": 64,
+    "max_eval": 64
+  },
+  "methods": [
+    {
+      "name": "no_adaptation",
+      "batch_size": 8,
+      "generation_max_new_tokens": 96,
+      "generation_temperature": 0.0,
+      "base_system_prompt": ""
+    },
+    {
+      "name": "text_only",
+      "text_memory": true,
+      "vector_memory": false,
+      "accept_if_improves": true,
+      "batch_size": 8,
+      "retrieval_top_k": 3,
+      "retrieval_threshold": 0.2,
+      "text_note_max_chars": 512,
+      "generation_max_new_tokens": 96,
+      "generation_temperature": 0.0,
+      "base_system_prompt": "Solve the task carefully and use retrieved notes only when they are clearly applicable."
+    },
+    {
+      "name": "vector_only",
+      "text_memory": false,
+      "vector_memory": true,
+      "accept_if_improves": true,
+      "batch_size": 8,
+      "retrieval_top_k": 3,
+      "retrieval_threshold": 0.2,
+      "generation_max_new_tokens": 96,
+      "generation_temperature": 0.0,
+      "reread_weight": 0.5,
+      "base_system_prompt": "",
+      "rollout": {
+        "num_rollouts": 6,
+        "temperature": 0.8,
+        "top_p": 0.9,
+        "max_rollout_tokens": 64,
+        "use_reread_fallback": true
+      },
+      "vector": {
+        "layer_scope": "first_n",
+        "num_layers": 5,
+        "scaling_method": "max_norm",
+        "strength": 0.2,
+        "components": ["mlp_act", "attn_out"],
+        "prefill_only": true,
+        "token_position": -1,
+        "grouped_normalization": true,
+        "intervention_type": "add"
+      }
+    },
+    {
+      "name": "hybrid",
+      "text_memory": true,
+      "vector_memory": true,
+      "accept_if_improves": true,
+      "batch_size": 8,
+      "retrieval_top_k": 3,
+      "retrieval_threshold": 0.2,
+      "text_note_max_chars": 512,
+      "generation_max_new_tokens": 96,
+      "generation_temperature": 0.0,
+      "reread_weight": 0.5,
+      "base_system_prompt": "Use notes only if they match the current task structure.",
+      "rollout": {
+        "num_rollouts": 6,
+        "temperature": 0.8,
+        "top_p": 0.9,
+        "max_rollout_tokens": 64,
+        "use_reread_fallback": true
+      },
+      "vector": {
+        "layer_scope": "first_n",
+        "num_layers": 5,
+        "scaling_method": "max_norm",
+        "strength": 0.2,
+        "components": ["mlp_act", "attn_out"],
+        "prefill_only": true,
+        "token_position": -1,
+        "grouped_normalization": true,
+        "intervention_type": "add"
+      }
+    }
+  ]
+}
